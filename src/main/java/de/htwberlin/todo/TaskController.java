@@ -1,7 +1,11 @@
 package de.htwberlin.todo;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -10,12 +14,20 @@ import java.util.List;
 @RestController
 public class TaskController {
 
+    private final TaskRepository taskRepository;
+
+    public TaskController(TaskRepository taskRepository) {
+        this.taskRepository = taskRepository;
+    }
+
     @GetMapping("/tasks")
     public List<Task> getTasks() {
-        return List.of(
-                new Task(1L, "Einkaufen", false),
-                new Task(2L, "WebTech M1 abgeben", true),
-                new Task(3L, "WebTech M3 abgeben", false)
-        );
+        return taskRepository.findAll();
+    }
+
+    @PostMapping("/tasks")
+    public ResponseEntity<Task> createTask(@RequestBody Task task) {
+        Task savedTask = taskRepository.save(task);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedTask);
     }
 }
